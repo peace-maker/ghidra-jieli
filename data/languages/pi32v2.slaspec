@@ -398,7 +398,7 @@ parainst:^instruction is parallel_phase=0 & prefix=6 & instruction
     group=0; globalset(inst_next, group);
 ]
 {
-    delayslot(1);
+    # parallel pair modelled as sequential: delay slots broke chained pairs
     build instruction;
 }
 
@@ -412,7 +412,7 @@ parainst:^instruction is parallel_phase=0 & prefix=7 & ins1112=0b10 & instructio
     group=7; globalset(inst_next, group);
 ]
 {
-    delayslot(1);
+    # parallel pair modelled as sequential: delay slots broke chained pairs
     build instruction;
 }
 
