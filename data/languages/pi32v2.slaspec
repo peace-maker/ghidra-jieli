@@ -206,6 +206,9 @@ define token instr2(16)
     imm1717 = (1,1)
     imm2525 = (9,9)
     imm2626 = (10,10)
+    imm2727 = (11,11)
+    imm2424 = (8,8)
+    imm2020 = (4,4)
     imm1931 = (3,15)
     imm2031 = (4,15)
     imm2131 = (5,15)
@@ -593,6 +596,7 @@ define pcodeop UnmodelledOp;
 @include "pi32v2_ins_loadimm.sinc"
 @include "pi32v2_ins_loadstore.sinc"
 @include "pi32v2_ins_ifthenelse.sinc"
+@include "pi32v2_ins_float.sinc"
 @include "pi32v2_ins_pushpop.sinc"
 
 ##########################################################################################

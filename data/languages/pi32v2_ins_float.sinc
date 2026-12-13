@@ -1,0 +1,648 @@
+##########################################################################################
+# Floating point: FPU instruction and float/double compares
+##########################################################################################
+# Worked out from JieLi clang output (-mcpu=r5 with the fprev2 feature) disassembled with JieLi objdump,
+# which itself does not decode these encodings.
+#
+# 0xe53f (single) / 0xe53e (double), 0xf53f / 0xf53e as the second half of a parallel pair.
+# Second halfword: [dest:4][src2:4][src1:4][op:4], dest = src1 op src2. Doubles use register pairs
+# (low word in the even register). op 0xf is a conversion of src2, selected by the src1 field.
+# Ops and conversions the compiler never emits are decoded opaquely (fop/dop).
+
+#
+# Binary operations
+#
+:fadd eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=0
+{
+    eregA = eregB f+ eregC;
+}
+
+:fsub eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=1
+{
+    eregA = eregB f- eregC;
+}
+
+:fmul eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=2
+{
+    eregA = eregB f* eregC;
+}
+
+:fdiv eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=3
+{
+    eregA = eregB f/ eregC;
+}
+
+:fmin eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=5
+{
+    local a = eregB;
+    local b = eregC;
+    eregA = a;
+    if (a f<= b) goto <done>;
+    eregA = b;
+<done>
+}
+
+:fmax eregA, eregB, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB & imm1619=6
+{
+    local a = eregB;
+    local b = eregC;
+    eregA = a;
+    if (b f<= a) goto <done>;
+    eregA = b;
+<done>
+}
+
+:dadd edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=0
+{
+    edregA = edregB f+ edregC;
+}
+
+:dsub edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=1
+{
+    edregA = edregB f- edregC;
+}
+
+:dmul edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=2
+{
+    edregA = edregB f* edregC;
+}
+
+:ddiv edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=3
+{
+    edregA = edregB f/ edregC;
+}
+
+:dmin edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=5
+{
+    local a = edregB;
+    local b = edregC;
+    edregA = a;
+    if (a f<= b) goto <done>;
+    edregA = b;
+<done>
+}
+
+:dmax edregA, edregB, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & edregB & imm2020=0 & imm1619=6
+{
+    local a = edregB;
+    local b = edregC;
+    edregA = a;
+    if (b f<= a) goto <done>;
+    edregA = b;
+<done>
+}
+
+#
+# Conversions (op 0xf, kind in the src1 field)
+#
+:ftoi eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=1 & imm1619=0xf
+{
+    eregA = trunc(eregC);
+}
+
+:ftou eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=5 & imm1619=0xf
+{
+    local t:8 = trunc(eregC);
+    eregA = t:4;
+}
+
+:itof eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=8 & imm1619=0xf
+{
+    eregA = int2float(eregC);
+}
+
+:utof eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=9 & imm1619=0xf
+{
+    local t:8 = zext(eregC);
+    eregA = int2float(t);
+}
+
+:ftrunc eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=13 & imm1619=0xf
+{
+    local t:8 = trunc(eregC);
+    eregA = int2float(t);
+}
+
+:fceil eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=14 & imm1619=0xf
+{
+    eregA = ceil(eregC);
+}
+
+:ffloor eregA, eregC is group=7 & ins0011=0x53f ; eregA & eregC & eregB=15 & imm1619=0xf
+{
+    eregA = floor(eregC);
+}
+
+:dtol edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=1 & imm1619=0xf
+{
+    edregA = trunc(edregC);
+}
+
+:dtoul edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=5 & imm1619=0xf
+{
+    local t:16 = trunc(edregC);
+    edregA = t:8;
+}
+
+:ltod edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=8 & imm1619=0xf
+{
+    edregA = int2float(edregC);
+}
+
+:ultod edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=9 & imm1619=0xf
+{
+    local t:16 = zext(edregC);
+    edregA = int2float(t);
+}
+
+:dtof eregA, edregC is group=7 & ins0011=0x53e ; eregA & edregC & imm2424=0 & eregB=10 & imm1619=0xf
+{
+    eregA = float2float(edregC);
+}
+
+:ftod edregA, eregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & eregC & eregB=11 & imm1619=0xf
+{
+    edregA = float2float(eregC);
+}
+
+:dtrunc edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=13 & imm1619=0xf
+{
+    local t:16 = trunc(edregC);
+    edregA = int2float(t);
+}
+
+:dceil edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=14 & imm1619=0xf
+{
+    edregA = ceil(edregC);
+}
+
+:dfloor edregA, edregC is group=7 & ins0011=0x53e ; edregA & imm2828=0 & edregC & imm2424=0 & eregB=15 & imm1619=0xf
+{
+    edregA = floor(edregC);
+}
+
+#
+# Everything else on the FPU (opaque)
+#
+:fop imm1631 is group=7 & ins0011=0x53f ; imm1631
+{
+    UnmodelledOp(0xe53f:2, imm1631:2);
+}
+
+:dop imm1631 is group=7 & ins0011=0x53e ; imm1631
+{
+    UnmodelledOp(0xe53e:2, imm1631:2);
+}
+
+#
+# if.f / if.d (rA cond rC) { ... } else { ... }: the register if-block with 0x80 (float) or 0xc0
+# (double) in the operand byte; ins0411 = condition (low bit set = register form).
+#
+:if.f (regA == eregC) { is group=7 & ins0411=0x81 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA f== eregC);
+}
+
+:if.f (regA != eregC) { is group=7 & ins0411=0x89 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA f!= eregC);
+}
+
+:if.f !(regA < eregC) { is group=7 & ins0411=0x91 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(regA f< eregC));
+}
+
+:if.f (regA < eregC) { is group=7 & ins0411=0x99 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA f< eregC);
+}
+
+:if.f !(regA <= eregC) { is group=7 & ins0411=0xc1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(regA f<= eregC));
+}
+
+:if.f (regA <= eregC) { is group=7 & ins0411=0xc9 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(regA f<= eregC);
+}
+
+:if.f (regA >= eregC) { is group=7 & ins0411=0xd1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(eregC f<= regA);
+}
+
+:if.f !(regA >= eregC) { is group=7 & ins0411=0xd9 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(eregC f<= regA));
+}
+
+:if.f (regA > eregC) { is group=7 & ins0411=0xe1 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(eregC f< regA);
+}
+
+:if.f !(regA > eregC) { is group=7 & ins0411=0xe9 & regA ; eregC & imm1623=0x80 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(eregC f< regA));
+}
+
+:if.d (dregA == edregC) { is group=7 & ins0411=0x81 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(dregA f== edregC);
+}
+
+:if.d (dregA != edregC) { is group=7 & ins0411=0x89 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(dregA f!= edregC);
+}
+
+:if.d !(dregA < edregC) { is group=7 & ins0411=0x91 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(dregA f< edregC));
+}
+
+:if.d (dregA < edregC) { is group=7 & ins0411=0x99 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(dregA f< edregC);
+}
+
+:if.d !(dregA <= edregC) { is group=7 & ins0411=0xc1 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(dregA f<= edregC));
+}
+
+:if.d (dregA <= edregC) { is group=7 & ins0411=0xc9 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(dregA f<= edregC);
+}
+
+:if.d (dregA >= edregC) { is group=7 & ins0411=0xd1 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(edregC f<= dregA);
+}
+
+:if.d !(dregA >= edregC) { is group=7 & ins0411=0xd9 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(edregC f<= dregA));
+}
+
+:if.d (dregA > edregC) { is group=7 & ins0411=0xe1 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(edregC f< dregA);
+}
+
+:if.d !(dregA > edregC) { is group=7 & ins0411=0xe9 & dregA & imm0000=0 ; edregC & imm2424=0 & imm1623=0xc0 & ifcnt & elsecnt
+[
+    # Save instructions count for then and else branches
+    thenbranch=ifcnt+1; globalset(inst_next, thenbranch);
+    elsebranch=elsecnt; globalset(inst_next, elsebranch);
+
+    ifblock=1; globalset(inst_next, ifblock);
+]
+{
+    cres = zext(!(edregC f< dregA));
+}
+
+#
+# if.f / if.d (rA cond rB) goto pc + simm9*2: the register compare-and-branch with second halfword
+# bit 11 set (float), bit 10 also set for double. Left operand in second halfword bits 12-15.
+#
+:if.f (eregA == regA) "goto" jaddr9e is group=7 & ins0412=0x80 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (eregA f== regA) goto jaddr9e;
+}
+
+:if.f (eregA != regA) "goto" jaddr9e is group=7 & ins0412=0x88 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (eregA f!= regA) goto jaddr9e;
+}
+
+:if.f !(eregA < regA) "goto" jaddr9e is group=7 & ins0412=0x90 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (!(eregA f< regA)) goto jaddr9e;
+}
+
+:if.f (eregA < regA) "goto" jaddr9e is group=7 & ins0412=0x98 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (eregA f< regA) goto jaddr9e;
+}
+
+:if.f !(eregA <= regA) "goto" jaddr9e is group=7 & ins0412=0xc0 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (!(eregA f<= regA)) goto jaddr9e;
+}
+
+:if.f (eregA <= regA) "goto" jaddr9e is group=7 & ins0412=0xc8 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (eregA f<= regA) goto jaddr9e;
+}
+
+:if.f (eregA >= regA) "goto" jaddr9e is group=7 & ins0412=0xd0 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (regA f<= eregA) goto jaddr9e;
+}
+
+:if.f !(eregA >= regA) "goto" jaddr9e is group=7 & ins0412=0xd8 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (!(regA f<= eregA)) goto jaddr9e;
+}
+
+:if.f (eregA > regA) "goto" jaddr9e is group=7 & ins0412=0xe0 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (regA f< eregA) goto jaddr9e;
+}
+
+:if.f !(eregA > regA) "goto" jaddr9e is group=7 & ins0412=0xe8 & regA ; eregA & imm2727=1 & imm2626=0 & jaddr9e
+{
+    if (!(regA f< eregA)) goto jaddr9e;
+}
+
+:if.d (edregA == dregA) "goto" jaddr9e is group=7 & ins0412=0x80 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (edregA f== dregA) goto jaddr9e;
+}
+
+:if.d (edregA != dregA) "goto" jaddr9e is group=7 & ins0412=0x88 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (edregA f!= dregA) goto jaddr9e;
+}
+
+:if.d !(edregA < dregA) "goto" jaddr9e is group=7 & ins0412=0x90 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (!(edregA f< dregA)) goto jaddr9e;
+}
+
+:if.d (edregA < dregA) "goto" jaddr9e is group=7 & ins0412=0x98 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (edregA f< dregA) goto jaddr9e;
+}
+
+:if.d !(edregA <= dregA) "goto" jaddr9e is group=7 & ins0412=0xc0 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (!(edregA f<= dregA)) goto jaddr9e;
+}
+
+:if.d (edregA <= dregA) "goto" jaddr9e is group=7 & ins0412=0xc8 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (edregA f<= dregA) goto jaddr9e;
+}
+
+:if.d (edregA >= dregA) "goto" jaddr9e is group=7 & ins0412=0xd0 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (dregA f<= edregA) goto jaddr9e;
+}
+
+:if.d !(edregA >= dregA) "goto" jaddr9e is group=7 & ins0412=0xd8 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (!(dregA f<= edregA)) goto jaddr9e;
+}
+
+:if.d (edregA > dregA) "goto" jaddr9e is group=7 & ins0412=0xe0 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (dregA f< edregA) goto jaddr9e;
+}
+
+:if.d !(edregA > dregA) "goto" jaddr9e is group=7 & ins0412=0xe8 & dregA & imm0000=0 ; edregA & imm2828=0 & imm2727=1 & imm2626=1 & jaddr9e
+{
+    if (!(dregA f< edregA)) goto jaddr9e;
+}
+
+#
+# if.f / if.d (rA cond rC) goto pc + simm16*2 (48-bit): 0x80 (float) or 0xc0 (double) in the operand
+# byte; the condition nibble maps like the integer forms (== != >=u <u >u <=u >=s <s >s <=s), with the
+# unsigned/signed pairs taken as unordered/ordered as in the shorter forms. Not seen in compiler output.
+#
+:if.f (eregA == eregC) "goto" jaddr16e is group=6 & ins0012=0x1f40 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregA f== eregC) goto jaddr16e;
+}
+
+:if.f (eregA != eregC) "goto" jaddr16e is group=6 & ins0012=0x1f41 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregA f!= eregC) goto jaddr16e;
+}
+
+:if.f !(eregA < eregC) "goto" jaddr16e is group=6 & ins0012=0x1f42 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (!(eregA f< eregC)) goto jaddr16e;
+}
+
+:if.f (eregA < eregC) "goto" jaddr16e is group=6 & ins0012=0x1f43 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregA f< eregC) goto jaddr16e;
+}
+
+:if.f !(eregA <= eregC) "goto" jaddr16e is group=6 & ins0012=0x1f48 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (!(eregA f<= eregC)) goto jaddr16e;
+}
+
+:if.f (eregA <= eregC) "goto" jaddr16e is group=6 & ins0012=0x1f49 ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregA f<= eregC) goto jaddr16e;
+}
+
+:if.f (eregA >= eregC) "goto" jaddr16e is group=6 & ins0012=0x1f4a ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregC f<= eregA) goto jaddr16e;
+}
+
+:if.f !(eregA >= eregC) "goto" jaddr16e is group=6 & ins0012=0x1f4b ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (!(eregC f<= eregA)) goto jaddr16e;
+}
+
+:if.f (eregA > eregC) "goto" jaddr16e is group=6 & ins0012=0x1f4c ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (eregC f< eregA) goto jaddr16e;
+}
+
+:if.f !(eregA > eregC) "goto" jaddr16e is group=6 & ins0012=0x1f4d ; eregA & eregC & imm1623=0x80 ; jaddr16e
+{
+    if (!(eregC f< eregA)) goto jaddr16e;
+}
+
+:if.d (edregA == edregC) "goto" jaddr16e is group=6 & ins0012=0x1f40 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregA f== edregC) goto jaddr16e;
+}
+
+:if.d (edregA != edregC) "goto" jaddr16e is group=6 & ins0012=0x1f41 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregA f!= edregC) goto jaddr16e;
+}
+
+:if.d !(edregA < edregC) "goto" jaddr16e is group=6 & ins0012=0x1f42 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (!(edregA f< edregC)) goto jaddr16e;
+}
+
+:if.d (edregA < edregC) "goto" jaddr16e is group=6 & ins0012=0x1f43 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregA f< edregC) goto jaddr16e;
+}
+
+:if.d !(edregA <= edregC) "goto" jaddr16e is group=6 & ins0012=0x1f48 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (!(edregA f<= edregC)) goto jaddr16e;
+}
+
+:if.d (edregA <= edregC) "goto" jaddr16e is group=6 & ins0012=0x1f49 ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregA f<= edregC) goto jaddr16e;
+}
+
+:if.d (edregA >= edregC) "goto" jaddr16e is group=6 & ins0012=0x1f4a ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregC f<= edregA) goto jaddr16e;
+}
+
+:if.d !(edregA >= edregC) "goto" jaddr16e is group=6 & ins0012=0x1f4b ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (!(edregC f<= edregA)) goto jaddr16e;
+}
+
+:if.d (edregA > edregC) "goto" jaddr16e is group=6 & ins0012=0x1f4c ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (edregC f< edregA) goto jaddr16e;
+}
+
+:if.d !(edregA > edregC) "goto" jaddr16e is group=6 & ins0012=0x1f4d ; edregA & imm2828=0 & edregC & imm2424=0 & imm1623=0xc0 ; jaddr16e
+{
+    if (!(edregC f< edregA)) goto jaddr16e;
+}
