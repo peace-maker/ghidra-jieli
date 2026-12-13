@@ -103,17 +103,6 @@ ReadRegs: ReadRegsMap is ReadRegsMap [bitset=0; counter=0; sep=0;] {}
 ###########################################################################################
 
 #
-# r1_r0 = *:8 [rB + imm24]
-# => ldw r1_r0, [rB + imm24]
-#
-:ldw edregA, [eregB + imm24] is group=7 & ins0411=0xc5 & imm0003 ; edregA & eregB & imm2427 & imm1819 & imm1617=0
-[ imm24 = (imm0003<<16) | (imm2427 << 8) | (imm1819 << 2); ]
-{
-    local addr = eregB + imm24;
-    edregA = *:8 addr;
-}
-
-#
 # rA = [rB+#imm11s]
 # addldw rA, rB, #imm11s
 # 
@@ -464,17 +453,6 @@ ReadRegs: ReadRegsMap is ReadRegsMap [bitset=0; counter=0; sep=0;] {}
 ###########################################################################################
 
 #
-# *:8 [rB + imm10s] = r1_r0
-# => sdw r1_r0, [rB + imm10s]
-#
-:sdw edregA, [eregB + imm10s] is group=7 & ins0411=0xc5 & ins0303=0 & imm0002s ; edregA & eregB & imm2427 & imm1819 & imm1617=1
-[ imm10s = (imm0002s<<16) | (imm2427 << 4) | (imm1819 << 2); ]
-{
-    local addr = eregB + imm10s;
-    *:8 addr = edregA;
-}
-
-#
 # [++rB=#imm11s] = rA
 # addsdw rA, rB, #imm11s
 # 
@@ -529,46 +507,6 @@ ReadRegs: ReadRegsMap is ReadRegsMap [bitset=0; counter=0; sep=0;] {}
 {
 	local addr:4 = regBl + simm7m4;
 	*:4 addr = regAl:4;
-}
-
-#
-# [rA + imm5m4] = imm10 (10 bits)
-#
-:sw imm1625, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1625 & imm2627=0 & eregA
-[ offset = imm0004 * 4; ]
-{
-    local addr:4 = eregA + offset;
-    *:4 addr = imm1625;
-}
-
-#
-# [rA + imm5m4] = imm32 (32 bits)
-#
-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=1 & eregA
-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 24 ) >> imm2325; ]
-{
-    local addr:4 = eregA + offset;
-    *:4 addr = v;
-}
-
-#
-# [rA + imm5m4] = imm24 (24 bits)
-#
-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=2 & eregA
-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 16 ) >> imm2325; ]
-{
-    local addr:4 = eregA + offset;
-    *:4 addr = v;
-}
-
-#
-# [rA + imm5m4] = imm16 (16 bits)
-#
-:sw v, [eregA + offset] is group=7 & ins0511=0x52 & imm0004 ; imm1622 & imm2325 & imm2627=3 & eregA
-[ offset = imm0004 * 4; v = ( (0x80 | imm1622) << 8 ) >> imm2325; ]
-{
-    local addr:4 = eregA + offset;
-    *:4 addr = v;
 }
 
 #
@@ -746,4 +684,92 @@ ReadRegs: ReadRegsMap is ReadRegsMap [bitset=0; counter=0; sep=0;] {}
 {
     eregB = eregB + eregA;
     *:1 eregB = eregC:1;
+}
+
+#
+# rD = [rB ++= rI] / [rB ++= rI] = rD (word, half, byte; rD, rB in r0-r7, rI in r8-r15)
+#
+:lw regAl, [regBl ++= regIdx] is group=0 & ins1012=2 & ins0303=0 & regAl & regBl & regIdx
+{
+    local a:4 = regBl;
+    regBl = regBl + regIdx;
+    regAl = *:4 a;
+}
+
+:sw regAl, [regBl ++= regIdx] is group=0 & ins1012=2 & ins0303=1 & regAl & regBl & regIdx
+{
+    *:4 regBl = regAl;
+    regBl = regBl + regIdx;
+}
+
+:lh.z regAl, [regBl ++= regIdx] is group=0 & ins1012=3 & ins0303=0 & regAl & regBl & regIdx
+{
+    local a:4 = regBl;
+    regBl = regBl + regIdx;
+    regAl = zext(*:2 a);
+}
+
+:sh regAl, [regBl ++= regIdx] is group=0 & ins1012=3 & ins0303=1 & regAl & regBl & regIdx
+{
+    *:2 regBl = regAl:2;
+    regBl = regBl + regIdx;
+}
+
+:lb.z regAl, [regBl ++= regIdx] is group=0 & ins1012=4 & ins0303=0 & regAl & regBl & regIdx
+{
+    local a:4 = regBl;
+    regBl = regBl + regIdx;
+    regAl = zext(*:1 a);
+}
+
+:sb regAl, [regBl ++= regIdx] is group=0 & ins1012=4 & ins0303=1 & regAl & regBl & regIdx
+{
+    *:1 regBl = regAl:1;
+    regBl = regBl + regIdx;
+}
+
+#
+# rA = [sp + 128 + imm5*4] / [sp + 128 + imm5*4] = rA
+#
+:lw regA, [sp+imm] is group=1 & ins0407=0x2 & regA & imm0812 & sp [ imm = 128 + imm0812 * 4; ]
+{
+    local a:4 = sp + imm;
+    regA = *:4 a;
+}
+
+:sw regA, [sp+imm] is group=1 & ins0407=0xa & regA & imm0812 & sp [ imm = 128 + imm0812 * 4; ]
+{
+    local a:4 = sp + imm;
+    *:4 a = regA;
+}
+
+#
+# rA_rA = [rB + off] / [rB + off] = rA_rA
+# off = w1 bit 0 << 8 | w2 bits 8-11 << 4 | w2 bits 2-3 << 2; w2 bit 0 = store
+#
+:ldw edregA, [eregB + off] is group=7 & ins0411=0xc5 & ins0103=0 & imm0000 ; edregA & imm2828=0 & imm2427 & eregB & imm1819 & imm1717=0 & imm1616=0
+[
+    off = (imm0000 << 8) | (imm2427 << 4) | (imm1819 << 2);
+]
+{
+    local a:4 = eregB + off;
+    edregA = *:8 a;
+}
+
+:sdw edregA, [eregB + off] is group=7 & ins0411=0xc5 & ins0103=0 & imm0000 ; edregA & imm2828=0 & imm2427 & eregB & imm1819 & imm1717=0 & imm1616=1
+[
+    off = (imm0000 << 8) | (imm2427 << 4) | (imm1819 << 2);
+]
+{
+    local a:4 = eregB + off;
+    *:8 a = edregA;
+}
+
+#
+# [rA + simm6*4] = packedimm12
+#
+:sw [eregA+off], #packedimm12 is group=7 & ins0611=0x29 & imm0005s ; eregA & packedimm12 [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = packedimm12;
 }

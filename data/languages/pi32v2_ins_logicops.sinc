@@ -36,16 +36,6 @@
     *:4 addr = *:4 addr | eregC;
 }
 
-#
-# [rA+imm6] |= packedimm12
-#
-:or [eregA+#offset], #packedimm12 is group=7 & ins0611=0x3C  & imm0005; eregA & packedimm12
-[ offset = imm0005*4; ]
-{
-    addr:4 = eregA + offset;
-    *:4 addr = *:4 addr | packedimm12;
-}
-
 ###########################################################################################
 # XOR
 ###########################################################################################
@@ -328,22 +318,29 @@
     eregA = eregB | (1 << eregC);
 }
 
-# And [reg+imm5] with bitmask
-# [rA+imm5] &= bitmask
-# and [rA + offset], bitmask
-:and [eregA+offset], #notpackedimm12 is group=7 & ins0511=0x7e & imm0004 ; eregA & notpackedimm12
-[ offset = imm0004*4;]
+#
+# [rA + simm6*4] op= packedimm12 (or, xor, and, and-not)
+#
+:or [eregA+off], #packedimm12 is group=7 & ins0611=0x3c & imm0005s ; eregA & packedimm12 [ off = imm0005s * 4; ]
 {
-    addr:4 = eregA + offset;
-    *:4 addr = *:4 addr & notpackedimm12;
-} 
-
-# Or [reg+imm8] |= bitmask
-# [rA+imm8] |= bitmask
-# or [rA+offset], bitmask
-:or [eregA+offset], #packedimm12 is group=7 & ins0411=0xf0 & imm0003 ; eregA & packedimm12
-[ offset = imm0003*4; ]
-{
-    addr:4 = eregA + offset;
+    local addr:4 = eregA + off;
     *:4 addr = *:4 addr | packedimm12;
+}
+
+:xor [eregA+off], #packedimm12 is group=7 & ins0611=0x3d & imm0005s ; eregA & packedimm12 [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = *:4 addr ^ packedimm12;
+}
+
+:and [eregA+off], #packedimm12 is group=7 & ins0611=0x3e & imm0005s ; eregA & packedimm12 [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = *:4 addr & packedimm12;
+}
+
+:and [eregA+off], #notpackedimm12 is group=7 & ins0611=0x3f & imm0005s ; eregA & notpackedimm12 [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = *:4 addr & notpackedimm12;
 }

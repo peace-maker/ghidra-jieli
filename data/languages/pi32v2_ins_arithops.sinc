@@ -122,17 +122,6 @@
 }
 
 #
-# [rA+#imm5] += #imm16s
-# add [rA + #imm5], #imm16s
-#
-:add [eregA + offset], #imm1627s is group=7 & ins0511=0x5E & imm0004 ; eregA & imm1627s
-[ offset = imm0004*4; ]
-{
-    addr:4 = eregA + offset;
-    *:4 addr = *addr + imm1627s;
-}
-
-#
 # [rA+#imm5] += rB
 # add [rA + #imm5], rB
 #
@@ -378,4 +367,27 @@
     goto inst_next;
 <skip>
     eregA = eregB;
+}
+
+#
+# [rA + simm6*4] += imm
+#
+:add [eregA+off], #packedimm12 is group=7 & ins0611=0x2e & imm0005s ; eregA & packedimm12 [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = *:4 addr + packedimm12;
+}
+
+:add [eregA+off], #imm1627s is group=7 & ins0611=0x2f & imm0005s ; eregA & imm1627s [ off = imm0005s * 4; ]
+{
+    local addr:4 = eregA + off;
+    *:4 addr = *:4 addr + sext(imm1627s:2);
+}
+
+#
+# sp += simm11*4
+#
+:add sp, #off is group=7 & ins0411=0x8f & sp ; imm1828s [ off = imm1828s * 4; ]
+{
+    sp = sp + off;
 }

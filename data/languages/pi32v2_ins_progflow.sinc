@@ -669,16 +669,6 @@
 }
 
 #
-# if ((rA & imm7) != 0) goto pcrel9m2
-# => jmnz: jump if mask not zero
-#
-:jmnz regA, #imm2531, jaddr9e is group=7 & ins0412=0x85 & regA ; imm2531 & jaddr9e
-{
-    if ((regA & imm2531) != 0)
-        goto jaddr9e;
-}
-
-#
 # if ((rA & mask) == 0) goto pcrel16sm2
 # => jmz: jump if mask zero
 :jmz eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f60 ; eregA & packedimm12 ; jaddr16e
@@ -774,4 +764,119 @@
 ]
 {
     rep_count = repiter;
+}
+
+#
+# Flag-conditional branches: ifXX goto pc + simm16*2
+#
+:ifeq "goto" jaddr16 is group=7 & ins0011=0x840 ; jaddr16
+{
+    if ($(Z)) goto jaddr16;
+}
+
+:ifne "goto" jaddr16 is group=7 & ins0011=0x8c0 ; jaddr16
+{
+    if (!$(Z)) goto jaddr16;
+}
+
+:ifcs "goto" jaddr16 is group=7 & ins0011=0x940 ; jaddr16
+{
+    if ($(C)) goto jaddr16;
+}
+
+:ifcc "goto" jaddr16 is group=7 & ins0011=0x9c0 ; jaddr16
+{
+    if (!$(C)) goto jaddr16;
+}
+
+:ifhi "goto" jaddr16 is group=7 & ins0011=0xc40 ; jaddr16
+{
+    if ($(C) && !$(Z)) goto jaddr16;
+}
+
+:ifls "goto" jaddr16 is group=7 & ins0011=0xcc0 ; jaddr16
+{
+    if (!$(C) || $(Z)) goto jaddr16;
+}
+
+:ifge "goto" jaddr16 is group=7 & ins0011=0xd40 ; jaddr16
+{
+    if ($(N) == $(V)) goto jaddr16;
+}
+
+:iflt "goto" jaddr16 is group=7 & ins0011=0xdc0 ; jaddr16
+{
+    if ($(N) != $(V)) goto jaddr16;
+}
+
+:ifgt "goto" jaddr16 is group=7 & ins0011=0xe40 ; jaddr16
+{
+    if (!$(Z) && ($(N) == $(V))) goto jaddr16;
+}
+
+:ifle "goto" jaddr16 is group=7 & ins0011=0xec0 ; jaddr16
+{
+    if ($(Z) || ($(N) != $(V))) goto jaddr16;
+}
+
+#
+# if (rA & (1 << n)) ==/!= 0 goto pc + simm9*2 (second halfword bits 11-15 = n, bit 9 = polarity)
+#
+:jbz regA, #bit, jaddr9e is group=7 & ins0412=0x085 & regA ; imm2731 & imm2626=0 & imm2525=0 & jaddr9e
+[
+    bit = 1 << imm2731;
+]
+{
+    local m:4 = regA & bit;
+    if (m == 0) goto jaddr9e;
+}
+
+:jbnz regA, #bit, jaddr9e is group=7 & ins0412=0x085 & regA ; imm2731 & imm2626=0 & imm2525=1 & jaddr9e
+[
+    bit = 1 << imm2731;
+]
+{
+    local m:4 = regA & bit;
+    if (m != 0) goto jaddr9e;
+}
+
+#
+# trigger, callns rA, event and return instructions
+#
+:trigger is group=7 & ins0012=0x0870 ; imm1631=0
+{
+    Trigger();
+}
+
+:callns regA is group=0 & ins0412=0x009 & regA
+{
+    rets = inst_next;
+    call [regA];
+}
+
+:sevl is group=0 & ins0012=0x0042
+{
+}
+
+:sevg is group=0 & ins0012=0x0043
+{
+}
+
+:wfe is group=0 & ins0012=0x0044
+{
+}
+
+:rtss is group=0 & ins0012=0x0084
+{
+    return [rets];
+}
+
+:rtns is group=0 & ins0012=0x0085
+{
+    return [rets];
+}
+
+:rthw is group=0 & ins0012=0x0086
+{
+    return [rets];
 }
