@@ -6,7 +6,8 @@ This is the improved Ghidra processor module for some JieLi's custom CPU archite
 - dv10 *(this is Blackfin, not implemented)*
 - dv12 *(this is Blackfin, not implemented)*
 - pi32 *(not complete, but somewhat usable now.)*
-- pi32v2 *(covers most instructions, sone remain unknown)*
+- pi32v2 *(covers most instructions, sone remain unknown; checked against JieLi's objdump, see
+  [tools/README.md](tools/README.md))*
 - q32s *(very early stage)*
 - f59 *(not implemented yet)*
 - f95 *(not implemented yet)*
