@@ -47,7 +47,7 @@
 #
 # rA = imm32
 # => mov rA, #imm32
-:mov regA, #imm32 is group=7 & ins0412=0x1FC & regA ; imm1631 ; imm3247
+:mov regA, #imm32 is group=6 & ins0412=0x1FC & regA ; imm1631 ; imm3247
 [ imm32 = imm1631 | (imm3247 << 16); ]
 {
 	regA = imm32;
@@ -56,7 +56,7 @@
 #
 # srA = imm32
 # => mov srA, #imm32
-:mov sregA, #imm32 is group=7 & ins0412=0x1FE & sregA ; imm1631 ; imm3247
+:mov sregA, #imm32 is group=6 & ins0412=0x1FE & sregA ; imm1631 ; imm3247
 [ imm32 = imm1631 | (imm3247 << 16); ]
 {
 	sregA = imm32;

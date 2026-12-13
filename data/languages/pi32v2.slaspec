@@ -418,8 +418,15 @@ parainst:^instruction is parallel_phase=0 & prefix=7 & ins1112=0b10 & instructio
 
 # If instruction prefix is 7 and bit 12 is not set, we simply
 # execute this instruction.
-parainst:^instruction is parallel_phase=0 & prefix=7 & ins1112!=0b10 & instruction
+parainst:^instruction is parallel_phase=0 & prefix=7 & ins1112!=0b10 & ins1112!=0b11 & instruction
 [ parallel=0; parallel_phase=1; group=7; globalset(inst_next, group); ]
+{
+    build instruction;
+}
+
+# 0xf800-0xffff are separate (mostly 48-bit) instructions, decoded as group 6
+parainst:^instruction is parallel_phase=0 & prefix=7 & ins1112=0b11 & instruction
+[ parallel=0; parallel_phase=1; group=6; globalset(inst_next, group); ]
 {
     build instruction;
 }
@@ -569,7 +576,6 @@ define pcodeop TODO;
 @include "pi32v2_ins_stack.sinc"
 @include "pi32v2_ins_move.sinc"
 @include "pi32v2_ins_arithops.sinc"
-@include "pi32v2_ins_para_arithops.sinc"
 @include "pi32v2_ins_logicops.sinc"
 @include "pi32v2_ins_shiftrot.sinc"
 @include "pi32v2_ins_bitops.sinc"

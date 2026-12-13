@@ -83,7 +83,7 @@
 #
 # call reladdr32
 #
-:call jaddr32 is group=7 & ins0012=0x1f80 ; jaddr32
+:call jaddr32 is group=6 & ins0012=0x1f80 ; jaddr32
 {
     # Set return address register
     rets = inst_next;
@@ -173,7 +173,7 @@
 # => jne rA, #imm7, reladdr9
 #
 
-:jne regA, #imm2531, jaddr9e is group=7 & ins0812=0x18 & ins0407=8 & regA ; imm2531 & jaddr9e
+:jne regA, #imm2531, jaddr9e is group=6 & ins0812=0x18 & ins0407=8 & regA ; imm2531 & jaddr9e
 {
 	if (regA != imm2531)
 		goto jaddr9e;
@@ -187,7 +187,7 @@
 # if (rA == imm10) goto pcrel9m2
 #
 
-:je regA, imm10, jaddr9e is group=7 & ins0712=0x30 & imm0406 & regA ; imm2531 & jaddr9e
+:je regA, imm10, jaddr9e is group=6 & ins0712=0x30 & imm0406 & regA ; imm2531 & jaddr9e
 [ imm10 = (imm0406 << 7) | imm2531; ]
 {
     if (regA == imm10)
@@ -200,7 +200,7 @@
 #
 
 
-:ja regA, imm10, jaddr9e is group=7 & ins0712=0x38 & imm0406 & regA ; imm2531 & jaddr9e
+:ja regA, imm10, jaddr9e is group=6 & ins0712=0x38 & imm0406 & regA ; imm2531 & jaddr9e
 [ imm10 = (imm0406 << 7) | imm2531; ]
 {
     if (regA > imm10)
@@ -212,7 +212,7 @@
 #
 
 
-:jae regA, imm10, jaddr9e is group=7 & ins0712=0x32 & imm0406 & regA ; imm2531 & jaddr9e
+:jae regA, imm10, jaddr9e is group=6 & ins0712=0x32 & imm0406 & regA ; imm2531 & jaddr9e
 [ imm10 = (imm0406 << 7) | imm2531; ]
 {
     if (regA >= imm10)
@@ -224,7 +224,7 @@
 #
 
 
-:jb regA, imm10, jaddr9e is group=7 & ins0712=0x33 & imm0406 & regA ; imm2531 & jaddr9e
+:jb regA, imm10, jaddr9e is group=6 & ins0712=0x33 & imm0406 & regA ; imm2531 & jaddr9e
 [ imm10 = (imm0406 << 7) | imm2531; ]
 {
     if (regA < imm10)
@@ -234,7 +234,7 @@
 #
 # if (rA >= imm10) goto pcrel9m2
 #
-:jbe regA, imm10, jaddr9e is group=7 & ins0712=0x39 & imm0406 & regA ; imm2531 & jaddr9e
+:jbe regA, imm10, jaddr9e is group=6 & ins0712=0x39 & imm0406 & regA ; imm2531 & jaddr9e
 [ imm10 = (imm0406 << 7) | imm2531; ]
 {
     if (regA >= imm10)
@@ -248,7 +248,7 @@
 #
 # if (rA != #imm10s) goto pcrel9m2
 #
-:jne regA, #imm10s is group=7 & ins0712=0x31 & imm0406s & regA ; imm2531 & jaddr9e
+:jne regA, #imm10s is group=6 & ins0712=0x31 & imm0406s & regA ; imm2531 & jaddr9e
 [ imm10s = (imm0406s << 7) | imm2531; ]
 {
     if (regA != imm10s)
@@ -307,7 +307,7 @@
 # if ((rA & rB) == 0) goto reladdr9
 # => jbmz rB, rA, reladdr9
 #
-:jmz regA, regB, jaddr16 is group=7 & ins0812=0x1a & regA & regB; jaddr16
+:jmz regA, regB, jaddr16 is group=6 & ins0812=0x1a & regA & regB; jaddr16
 {
     if ((regA & regB) == 0)
         goto jaddr16;
@@ -318,7 +318,7 @@
 # if ((rA & rB) == 0) goto reladdr9
 # => jmnz rB, rA, reladdr9
 #
-:jmnz regA, regB, jaddr16 is group=7 & ins0812=0x1b & regA & regB; jaddr16
+:jmnz regA, regB, jaddr16 is group=6 & ins0812=0x1b & regA & regB; jaddr16
 {
     if ((regA & regB) != 0)
         goto jaddr16;
@@ -391,7 +391,7 @@
 # jump to jaddr9e if signed value of rA is lower than #imm10
 # ifs (rA < #imm10) goto jaddr9e
 # => jl rA, #imm10, jaddr9e
-:jl regA, #imm10, jaddr9e is group=7 & ins0712=0x3b & imm0406s & regA; imm2531 & jaddr9e
+:jl regA, #imm10, jaddr9e is group=6 & ins0712=0x3b & imm0406s & regA; imm2531 & jaddr9e
 [imm10 = (imm0406s << 7) | imm2531;]
 {
     if (regA s< imm10)
@@ -401,7 +401,7 @@
 # jump to jaddr9e if signed value of rA is greater than #imm10
 # ifs (rA > #imm10) goto jaddr9e
 # => jg rA, #imm10, jaddr9e
-:jg regA, #imm10, jaddr9e is group=7 & ins0712=0x3c & imm0406s & regA; imm2531 & jaddr9e
+:jg regA, #imm10, jaddr9e is group=6 & ins0712=0x3c & imm0406s & regA; imm2531 & jaddr9e
 [imm10 = (imm0406s << 7) | imm2531;]
 {
     if (regA s> imm10)
@@ -411,7 +411,7 @@
 # jump to jaddr9e if signed value of rA is lower or equal to #imm10
 # ifs (rA <= #imm10) goto jaddr9e
 # => jle rA, #imm10, jaddr9e
-:jle regA, #imm10, jaddr9e is group=7 & ins0712=0x3d & imm0406s & regA; imm2531 & jaddr9e
+:jle regA, #imm10, jaddr9e is group=6 & ins0712=0x3d & imm0406s & regA; imm2531 & jaddr9e
 [imm10 = (imm0406s << 7) | imm2531;]
 {
     if (regA s<= imm10)
@@ -422,7 +422,7 @@
 # jump to jaddr9e if signed value of rA is greater or equal to #imm10
 # ifs (rA >= #imm10) goto jaddr9e
 # => jge rA, #imm10, jaddr9e
-:jge regA, #imm10, jaddr9e is group=7 & ins0712=0x3a & imm0406s & regA; imm2531 & jaddr9e
+:jge regA, #imm10, jaddr9e is group=6 & ins0712=0x3a & imm0406s & regA; imm2531 & jaddr9e
 [imm10 = (imm0406s << 7) | imm2531;]
 {
     if (regA s>= imm10)
@@ -437,7 +437,7 @@
 #
 # ifs (rA > rB) goto pcrel16sm2
 # 
-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4c ; eregA & eregB & imm1623=0 ; jaddr16e
+:jg eregA, eregB, jaddr16e is group=6 & ins0012=0x1f4c ; eregA & eregB & imm1623=0 ; jaddr16e
 {
     if (eregA s> eregB)
         goto jaddr16e;
@@ -446,7 +446,7 @@
 #
 # ifs (rA >= rB) goto pcrel16sm2
 # 
-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4a ; eregA & eregB & imm1623=0 ; jaddr16e
+:jg eregA, eregB, jaddr16e is group=6 & ins0012=0x1f4a ; eregA & eregB & imm1623=0 ; jaddr16e
 {
     if (eregA s>= eregB)
         goto jaddr16e;
@@ -455,7 +455,7 @@
 #
 # ifs (rA < rB) goto pcrel16sm2
 # 
-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4b ; eregA & eregB & imm1623=0 ; jaddr16e
+:jg eregA, eregB, jaddr16e is group=6 & ins0012=0x1f4b ; eregA & eregB & imm1623=0 ; jaddr16e
 {
     if (eregA s< eregB)
         goto jaddr16e;
@@ -464,7 +464,7 @@
 #
 # ifs (rA <= rB) goto pcrel16sm2
 # 
-:jg eregA, eregB, jaddr16e is group=7 & ins0012=0x1f4d ; eregA & eregB & imm1623=0 ; jaddr16e
+:jg eregA, eregB, jaddr16e is group=6 & ins0012=0x1f4d ; eregA & eregB & imm1623=0 ; jaddr16e
 {
     if (eregA s<= eregB)
         goto jaddr16e;
@@ -478,7 +478,7 @@
 #
 # ifs (rA < imm12) goto pcrel16sm2
 #
-:jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f0b ; eregA & imm1627 ; jaddr16e
+:jb eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f0b ; eregA & imm1627 ; jaddr16e
 {
     if (eregA s< imm1627)
         goto jaddr16e;
@@ -492,7 +492,7 @@
 #
 # if (rA == rB) goto pcrel16sm2
 #
-:je eregA, eregC, jaddr16e is group=7 & ins0012=0x1f40 ; eregA & eregC & imm1623=0 ; jaddr16e
+:je eregA, eregC, jaddr16e is group=6 & ins0012=0x1f40 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA == eregC)
         goto jaddr16e;
@@ -501,7 +501,7 @@
 #
 # if (rA != rB) goto pcrel16sm2
 #
-:jne eregA, eregC, jaddr16e is group=7 & ins0012=0x1f41 ; eregA & eregC & imm1623=0 ; jaddr16e
+:jne eregA, eregC, jaddr16e is group=6 & ins0012=0x1f41 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA != eregC)
         goto jaddr16e;
@@ -510,7 +510,7 @@
 #
 # if (rA >= rB) goto pcrel16sm2
 #
-:jge eregA, eregC, jaddr16e is group=7 & ins0012=0x1f42 ; eregA & eregC & imm1623=0 ; jaddr16e
+:jge eregA, eregC, jaddr16e is group=6 & ins0012=0x1f42 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA >= eregC)
         goto jaddr16e;
@@ -519,7 +519,7 @@
 #
 # if (rA < rB) goto pcrel16sm2
 #
-:jl eregA, eregC, jaddr16e is group=7 & ins0012=0x1f43 ; eregA & eregC & imm1623=0 ; jaddr16e
+:jl eregA, eregC, jaddr16e is group=6 & ins0012=0x1f43 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA < eregC)
         goto jaddr16e;
@@ -528,7 +528,7 @@
 #
 # if (rA > rB) goto pcrel16sm2
 #
-:jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f48 ; eregA & eregC & imm1623=0 ; jaddr16e
+:jle eregA, eregC, jaddr16e is group=6 & ins0012=0x1f48 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA > eregC)
         goto jaddr16e;
@@ -537,7 +537,7 @@
 #
 # if (rA <= rB) goto pcrel16sm2
 #
-:jle eregA, eregC, jaddr16e is group=7 & ins0012=0x1f49 ; eregA & eregC & imm1623=0 ; jaddr16e
+:jle eregA, eregC, jaddr16e is group=6 & ins0012=0x1f49 ; eregA & eregC & imm1623=0 ; jaddr16e
 {
     if (eregA <= eregC)
         goto jaddr16e;
@@ -550,7 +550,7 @@
 #
 # if (rA == #imm12) goto pcrel16sm2
 #
-:je eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f00 ; eregA & imm1627 ; jaddr16e
+:je eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f00 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA == imm1627)
         goto jaddr16e;
@@ -559,7 +559,7 @@
 #
 # if (rA != #imm12) goto pcrel16sm2
 #
-:jne eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f01 ; eregA & imm1627 ; jaddr16e
+:jne eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f01 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA != imm1627)
         goto jaddr16e;
@@ -577,7 +577,7 @@
 #
 # if (rA >= #imm12) goto pcrel16sm2
 #
-:jae eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f02 ; eregA & imm1627 ; jaddr16e
+:jae eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f02 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA >= imm1627)
         goto jaddr16e;
@@ -586,7 +586,7 @@
 #
 # if (rA < #imm12) goto pcrel16sm2
 #
-:jb eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f03 ; eregA & imm1627 ; jaddr16e
+:jb eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f03 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA < imm1627)
         goto jaddr16e;
@@ -595,7 +595,7 @@
 #
 # if (rA > #imm12) goto pcrel16sm2
 #
-:ja eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f08 ; eregA & imm1627 ; jaddr16e
+:ja eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f08 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA > imm1627)
         goto jaddr16e;
@@ -604,7 +604,7 @@
 #
 # if (rA <= #imm12) goto pcrel16sm2
 #
-:jbe eregA, #imm1627, jaddr16e is group=7 & ins0012=0x1f09 ; eregA & imm1627 ; jaddr16e
+:jbe eregA, #imm1627, jaddr16e is group=6 & ins0012=0x1f09 ; eregA & imm1627 ; jaddr16e
 {
     if (eregA <= imm1627)
         goto jaddr16e;
@@ -617,7 +617,7 @@
 #
 # if (rA == #packedimm32) goto pcrel16sm2
 #
-:je eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f20 ; eregA & packedimm12 ; jaddr16e
+:je eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f20 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA == packedimm12)
         goto jaddr16e;
@@ -626,7 +626,7 @@
 #
 # if (rA != #packedimm32) goto pcrel16sm2
 #
-:jne eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f21 ; eregA & packedimm12 ; jaddr16e
+:jne eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f21 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA != packedimm12)
         goto jaddr16e;
@@ -635,7 +635,7 @@
 #
 # if (rA >= #packedimm32) goto pcrel16sm2
 #
-:jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f22 ; eregA & packedimm12 ; jaddr16e
+:jae eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f22 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA >= packedimm12)
         goto jaddr16e;
@@ -644,7 +644,7 @@
 #
 # if (rA < #packedimm32) goto packedimm12
 #
-:jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f23 ; eregA & packedimm12 ; jaddr16e
+:jb eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f23 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA < packedimm12)
         goto jaddr16e;
@@ -653,7 +653,7 @@
 #
 # if (rA > #packedimm32) goto pcrel16sm2
 #
-:ja eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f28 ; eregA & packedimm12 ; jaddr16e
+:ja eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f28 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA > packedimm12)
         goto jaddr16e;
@@ -662,7 +662,7 @@
 #
 # if (rA <= #packedimm32) goto pcrel16sm2
 #
-:jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f29 ; eregA & packedimm12 ; jaddr16e
+:jbe eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f29 ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA <= packedimm12)
         goto jaddr16e;
@@ -681,7 +681,7 @@
 #
 # if ((rA & mask) == 0) goto pcrel16sm2
 # => jmz: jump if mask zero
-:jmz eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f60 ; eregA & packedimm12 ; jaddr16e
+:jmz eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f60 ; eregA & packedimm12 ; jaddr16e
 {
     if ((eregA & packedimm12) == 0) goto jaddr16e;
 }
@@ -689,7 +689,7 @@
 #
 # if ((rA & mask) == 0) goto pcrel16sm2
 # => jmz: jump if mask not zero
-:jmnz eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f61 ; eregA & packedimm12 ; jaddr16e
+:jmnz eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f61 ; eregA & packedimm12 ; jaddr16e
 {
     if ((eregA & packedimm12) != 0) goto jaddr16e;
 }
@@ -701,7 +701,7 @@
 #
 # ifs (rA < #packedimm32) goto pcrel16sm2
 #
-:jb eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2b ; eregA & packedimm12 ; jaddr16e
+:jb eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f2b ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA s< packedimm12)
         goto jaddr16e;
@@ -710,7 +710,7 @@
 #
 # ifs (rA <= #packedimm32) goto pcrel16sm2
 #
-:jbe eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f0d ; eregA & packedimm12 ; jaddr16e
+:jbe eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f0d ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA s<= packedimm12)
         goto jaddr16e;
@@ -719,7 +719,7 @@
 #
 # ifs (rA >= #packedimm32) goto pcrel16sm2
 #
-:jae eregA, #packedimm12, jaddr16e is group=7 & ins0012=0x1f2a ; eregA & packedimm12 ; jaddr16e
+:jae eregA, #packedimm12, jaddr16e is group=6 & ins0012=0x1f2a ; eregA & packedimm12 ; jaddr16e
 {
     if (eregA s>= packedimm12)
         goto jaddr16e;
