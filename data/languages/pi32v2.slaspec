@@ -598,6 +598,7 @@ define pcodeop UnmodelledOp;
 @include "pi32v2_ins_ifthenelse.sinc"
 @include "pi32v2_ins_float.sinc"
 @include "pi32v2_ins_pushpop.sinc"
+@include "pi32v2_ins_fallback.sinc"
 
 ##########################################################################################
 # Uncategorized #
